@@ -1,0 +1,8 @@
+applications:
+  test:
+    sources:
+      foo:
+        helm: {}
+      bar:
+        enabled: false
+      baz: ~
