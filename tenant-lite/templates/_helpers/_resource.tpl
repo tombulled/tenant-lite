@@ -35,10 +35,10 @@
 {{- define "tenant.datas" -}}
   {{- /* Extract arguments */ -}}
   {{- $ := .root }}
-  {{- $context := ternary .context $.Values (ne .context nil) }}
   {{- $valuesKey := .valuesKey }}
   {{- $defaultsKey := .defaultsKey }}
   {{- $defaults := .defaults }}
+  {{- $context := ternary .context $.Values (ne .context nil) }}
 
   {{- $values := index $context $valuesKey | default dict }}
 
@@ -60,9 +60,35 @@
   {{- $datas | toYaml }}
 {{- end -}}
 
-{{- define "tenant.datas-with-namespaced.UNUSED" -}}
+{{- define "tenant.datas-with-namespaced" -}}
   {{- /* Extract arguments */ -}}
   {{- $ := .root -}}
-  {{- $key := .key -}}
-  {{- $keyPlural := .keyPlural -}}
+  {{- $valuesKey := .valuesKey }}
+  {{- $defaultsKey := .defaultsKey }}
+
+  {{- /* Build a list of enabled top-level resource datas */ -}}
+  {{- $resources := include "tenant.datas" (dict
+    "root" $
+    "valuesKey" $valuesKey
+    "defaultsKey" $defaultsKey
+  ) | fromYamlArray -}}
+
+  {{- /* Build a list of enabled namespace resource datas */ -}}
+  {{- $namespaces := include "tenant.namespaces" $ | fromYamlArray -}}
+
+  {{- /* For each namespace, also build any namespace-specific resource datas, and append those to the list */ -}}
+  {{- range $namespace := $namespaces -}}
+    {{- /* Build a list of enabled namespace-specific resource datas */ -}}
+    {{- $namespacedResources := include "tenant.datas" (dict
+      "root" $
+      "valuesKey" $valuesKey
+      "defaultsKey" $defaultsKey
+      "context" ($namespace.resources | default dict)
+    ) | fromYamlArray -}}
+
+    {{- /* Add all of the namespace-specific resource datas to the list of resources */ -}}
+    {{- $resources = concat $resources $namespacedResources -}}
+  {{- end -}}
+
+  {{- (dict "resources" $resources "namespaces" $namespaces) | toYaml -}}
 {{- end -}}

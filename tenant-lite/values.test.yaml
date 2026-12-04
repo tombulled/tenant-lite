@@ -57,23 +57,23 @@ namespaceDefaults:
   annotations:
     argocd.argoproj.io/sync-options: Delete=confirm,Prune=confirm
 
-#   resources:
-#     networkPolicies:
-#       default-deny-all:
-#         enabled: false
-#         podSelector: {}
-#         policyTypes:
-#           - Ingress
-#           - Egress
-#       default-allow-all:
-#         podSelector: {}
-#         ingress:
-#           - {}
-#         egress:
-#           - {}
-#         policyTypes:
-#           - Ingress
-#           - Egress
+  resources:
+    networkPolicies:
+      default-deny-all:
+        enabled: false
+        podSelector: {}
+        policyTypes:
+          - Ingress
+          - Egress
+      default-allow-all:
+        podSelector: {}
+        ingress:
+          - {}
+        egress:
+          - {}
+        policyTypes:
+          - Ingress
+          - Egress
 #       default-allow-dns:
 #         enabled: false
 #         podSelector: {}

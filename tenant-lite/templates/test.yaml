@@ -1,0 +1,5 @@
+{{- include "tenant.datas-with-namespaced" (dict
+  "root"        $
+  "valuesKey"   "networkPolicies"
+  "defaultsKey" "networkPolicyDefaults"
+) -}}
