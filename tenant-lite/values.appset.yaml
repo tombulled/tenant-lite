@@ -5,62 +5,70 @@ defaults:
     tenant: test
   namespace: "{{.metadata.tenant}}"
 
-applicationSetDefaults:
-  template:
-    spec:
-      project: "{{.metadata.tenant}}"
+xApplicationSetDefaults:
+  project: "{{.metadata.tenant}}"
+#   template:
+#     spec:
+#       project: "{{.metadata.tenant}}"
   syncPolicy:
     preserveResourcesOnDeletion: false
 
   # Generator config
-  repoURL: git@github.com:tombulled/k8s.git
-  revision: HEAD
+  generator:
+    repoURL: git@github.com:tombulled/k8s.git
+    revision: HEAD
+    directories:
+      - path: "apps/{{.metadata.tenant}}/{{.id}}/*"
+    valueFiles:
+      - values.yaml
+      - values-type-{{.metadata.clusterType}}.yaml
+      - values-{{.metadata.clusterId}}.yaml
 
-  generators:
-  - matrix:
-      generators:
-      - merge:
-          generators:
-          - git:
-              files:
-              - path: apps/{{.metadata.tenant}}/*/values.yaml
-              repoURL: "{{.repoURL}}"
-              revision: "{{.revision}}"
-              values:
-                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
-                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
-          - git:
-              files:
-              - path: apps/{{.metadata.tenant}}/*/values-type-ops.yaml
-              repoURL: "{{.repoURL}}"
-              revision: "{{.revision}}"
-              values:
-                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
-                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
-          - git:
-              files:
-              - path: apps/{{.metadata.tenant}}/*/values-low.yaml
-              repoURL: "{{.repoURL}}"
-              revision: "{{.revision}}"
-              values:
-                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
-                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
-          mergeKeys:
-          - mergeKey
-      - list:
-          elements:
-          - enabled: '{{ `{{ ternary (index . "enabled") true (hasKey . "enabled") }}` }}'
-    selector:
-      matchExpressions:
-      - key: enabled
-        operator: NotIn
-        values:
-        - "false"
-  goTemplate: true
-  templatePatch: |
-    {{ `{{ $_ := set . "id" (.path.basename) }}` }}
+#   generators:
+#   - matrix:
+#       generators:
+#       - merge:
+#           generators:
+#           - git:
+#               files:
+#               - path: apps/{{.metadata.tenant}}/*/values.yaml
+#               repoURL: "{{.repoURL}}"
+#               revision: "{{.revision}}"
+#               values:
+#                 # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+#                 mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+#           - git:
+#               files:
+#               - path: apps/{{.metadata.tenant}}/*/values-type-ops.yaml
+#               repoURL: "{{.repoURL}}"
+#               revision: "{{.revision}}"
+#               values:
+#                 # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+#                 mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+#           - git:
+#               files:
+#               - path: apps/{{.metadata.tenant}}/*/values-low.yaml
+#               repoURL: "{{.repoURL}}"
+#               revision: "{{.revision}}"
+#               values:
+#                 # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+#                 mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+#           mergeKeys:
+#           - mergeKey
+#       - list:
+#           elements:
+#           - enabled: '{{ `{{ ternary (index . "enabled") true (hasKey . "enabled") }}` }}'
+#     selector:
+#       matchExpressions:
+#       - key: enabled
+#         operator: NotIn
+#         values:
+#         - "false"
+#   goTemplate: true
+#   templatePatch: |
+#     {{ `{{ $_ := set . "id" (.path.basename) }}` }}
 
-applicationSets:
+xApplicationSets:
   test: {}
 
 # apiVersion: argoproj.io/v1alpha1

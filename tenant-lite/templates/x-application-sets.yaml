@@ -1,3 +1,24 @@
+{{- define "generators" -}}
+{{- $generator := .generator | default dict }}
+{{- $valueFiles := $generator.valueFiles | default list }}
+{{- $template := $generator.template }}
+
+{{- $generatorType := "git" }}
+{{- $generatorData := (dict "todo" "todo") }}
+
+- {{ $generatorType }}:
+    {{- $generatorData | toYaml | nindent 4 }}
+    {{- with $template }}
+    template: {{- . | toYaml | nindent 6 }}
+    {{- end }}
+{{- end -}}
+
+{{- define "template-patch" -}}
+foo
+bar
+baz
+{{- end -}}
+
 {{- range include "tenant.datas" (dict
   "root"        $
   "valuesKey"   "xApplicationSets"
@@ -8,8 +29,14 @@ apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 {{ include "tenant.metadata" . }}
 spec:
-  {{- include "tenant.field"      (list "applyNestedSelectors"         .applyNestedSelectors         2) }}
-  generators: []
+  goTemplate: true
+  template:
+    metadata: {}
+    spec:
+      destination: {}
+      project: {{ .project | quote }}
+  {{- /* {{- include "tenant.field"      (list "applyNestedSelectors"         .applyNestedSelectors         2) }}
+  {{- include "tenant.field"      (list "generators"                   (include "generators" . | fromYamlArray)                        2) }}
   goTemplate: true
   {{- include "tenant.field.list" (list "goTemplateOptions"            .goTemplateOptions            2) }}
   {{- include "tenant.field.list" (list "ignoreApplicationDifferences" .ignoreApplicationDifferences 2) }}
@@ -17,5 +44,5 @@ spec:
   {{- include "tenant.field"      (list "strategy"                     .strategy                     2) }}
   {{- include "tenant.field"      (list "syncPolicy"                   .syncPolicy                   2) }}
   {{- include "tenant.field"      (list "template"                     .template                     2) }}
-  templatePatch: "TODO"
+  {{- include "tenant.field"      (list "templatePatch"                (include "template-patch" .)                            2) }} */ -}}
 {{- end }}
