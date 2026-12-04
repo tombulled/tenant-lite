@@ -1,7 +1,7 @@
 {{- range include "tenant.datas" (dict
-  "root"     $
-  "values"   $.Values.limitRanges
-  "defaults" $.Values.limitRangeDefaults
+  "root"        $
+  "valuesKey"   "limitRanges"
+  "defaultsKey" "limitRangeDefaults"
 ) | fromYamlArray }}
 ---
 apiVersion: v1

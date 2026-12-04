@@ -1,7 +1,7 @@
 {{- range include "tenant.datas" (dict
-  "root"     $
-  "values"   $.Values.xApplicationSets
-  "defaults" $.Values.xApplicationSetDefaults
+  "root"        $
+  "valuesKey"   "xApplicationSets"
+  "defaultsKey" "xApplicationSetDefaults"
 ) | fromYamlArray }}
 ---
 apiVersion: argoproj.io/v1alpha1

@@ -35,13 +35,18 @@
 {{- define "tenant.datas" -}}
   {{- /* Extract arguments */ -}}
   {{- $ := .root }}
-  {{- $values := .values }}
-  {{- $defaults := .defaults | default dict }}
+  {{- $context := ternary .context $.Values (ne .context nil) }}
+  {{- $valuesKey := .valuesKey }}
+  {{- $defaultsKey := .defaultsKey }}
+  {{- $defaults := .defaults }}
 
-  {{- /* Apply common defaults */ -}}
+  {{- $values := index $context $valuesKey | default dict }}
+
+  {{- /* Merge defaults */ -}}
   {{- $defaults = mustMergeOverwrite
-    (deepCopy $.Values.defaults)
-    (deepCopy $defaults)
+    (deepCopy ($defaults | default dict))
+    (deepCopy ($context.defaults | default dict))
+    (deepCopy (index $context $defaultsKey | default dict))
   }}
 
   {{- $datas := list }}

@@ -1,7 +1,7 @@
 {{- range include "tenant.datas" (dict
-  "root"     $
-  "values"   $.Values.resourceQuotas
-  "defaults" $.Values.resourceQuotaDefaults
+  "root"        $
+  "valuesKey"   "resourceQuotas"
+  "defaultsKey" "resourceQuotaDefaults"
 ) | fromYamlArray }}
 ---
 apiVersion: v1

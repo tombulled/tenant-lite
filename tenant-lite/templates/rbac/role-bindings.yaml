@@ -1,7 +1,7 @@
 {{- range include "tenant.datas" (dict
-  "root" $
-  "values" $.Values.roleBindings
-  "defaults" $.Values.roleBindingDefaults
+  "root"        $
+  "valuesKey"   "roleBindings"
+  "defaultsKey" "roleBindingDefaults"
 ) | fromYamlArray }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
