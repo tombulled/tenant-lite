@@ -90,5 +90,6 @@
     {{- $resources = concat $resources $namespacedResources -}}
   {{- end -}}
 
-  {{- (dict "resources" $resources "namespaces" $namespaces) | toYaml -}}
+  {{- /* Finally, output the full set of resource datas as a YAML array */ -}}
+  {{- $resources | toYaml -}}
 {{- end -}}
