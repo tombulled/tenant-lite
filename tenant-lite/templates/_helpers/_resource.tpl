@@ -4,6 +4,7 @@
   {{- $id := .id }}
   {{- $data := .data }}
   {{- $defaults := .defaults | default dict }}
+  {{- $templateExclude := .templateExclude | default list -}}
 
   {{- /* If the resource data is nil, disable the resource */ -}}
   {{- if eq $data nil -}}
@@ -22,11 +23,23 @@
       {{- $_ := set $data "name" $id }}
     {{- end }}
 
+    {{- /* Temporarily remove any fields that should be excluded from templating */ -}}
+    {{- $templateExcluded := dict -}}
+    {{- range $key := $templateExclude -}}
+      {{- if hasKey $data $key -}}
+        {{- $_ := set $templateExcluded $key (index $data $key) -}}
+        {{- $_ := unset $data $key -}}
+      {{- end -}}
+    {{- end -}}
+
     {{- /* Template the resource's name first */ -}}
     {{- $_ := set $data "name" (include "common.tplvalues.render" (dict "value" $data.name "context" $ "scope" $data)) }}
 
     {{- /* Template the resource's data using itself */ -}}
     {{- $data = include "common.tplvalues.render" (dict "value" $data "context" $ "scope" $data) | fromYaml }}
+
+    {{- /* Re-add any fields that were excluded from templating */ -}}
+    {{- $data = mustMergeOverwrite (deepCopy $data) (deepCopy $templateExcluded) }}
 
     {{- $data | toYaml }}
   {{- end }}
@@ -38,6 +51,7 @@
   {{- $valuesKey := .valuesKey }}
   {{- $defaultsKey := .defaultsKey }}
   {{- $defaults := .defaults }}
+  {{- $templateExclude := .templateExclude -}}
   {{- $context := ternary .context $.Values (ne .context nil) }}
 
   {{- $values := index $context $valuesKey | default dict }}
@@ -52,7 +66,13 @@
   {{- $datas := list }}
 
   {{- range $id, $data := $values }}
-    {{- with include "tenant.data" (dict "root" $ "id" $id "data" $data "defaults" $defaults) | fromYaml }}
+    {{- with include "tenant.data" (dict
+      "root" $
+      "id" $id
+      "data" $data
+      "defaults" $defaults
+      "templateExclude" $templateExclude
+    ) | fromYaml }}
       {{- $datas = append $datas . }}
     {{- end }}
   {{- end }}

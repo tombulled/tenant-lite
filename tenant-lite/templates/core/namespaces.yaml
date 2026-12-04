@@ -1,8 +1,9 @@
 {{- define "tenant.namespaces" -}}
   {{- include "tenant.datas" (dict
-    "root"        $
-    "valuesKey"   "namespaces"
-    "defaultsKey" "namespaceDefaults"
+    "root"            $
+    "valuesKey"       "namespaces"
+    "defaultsKey"     "namespaceDefaults"
+    "templateExclude" (list "resources")
   ) -}}
 {{- end -}}
 

@@ -66,6 +66,8 @@ namespaceDefaults:
           - Ingress
           - Egress
       default-allow-all:
+        annotations:
+          name-is: "{{ .name }}"
         podSelector: {}
         ingress:
           - {}
