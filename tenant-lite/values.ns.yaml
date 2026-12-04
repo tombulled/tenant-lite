@@ -1,7 +1,11 @@
 defaults:
   annotations:
     is-cool: ~
+    is-awesome: "yes"
 
-# namespacesx:
-#   tomtest: {}
-#   core: ~
+namespaces:
+  tomtest: {}
+    # annotations:
+    #   breaking: |
+    #     {{ (dict "name" "bob") | toYaml | nindent 1 }}
+  core: ~

@@ -11,11 +11,7 @@
   {{- end }}
 
   {{- /* Apply defaults */ -}}
-  {{- $data = mustMergeOverwrite
-    (deepCopy $.Values.defaults)
-    (deepCopy $defaults)
-    (deepCopy $data)
-  }}
+  {{- $data = mustMergeOverwrite (deepCopy $defaults) (deepCopy $data) }}
 
   {{- /* Propagate the resource ID so it can be used during self-templating */ -}}
   {{- $_ := set $data "id" $id }}
@@ -37,9 +33,16 @@
 {{- end -}}
 
 {{- define "tenant.datas" -}}
+  {{- /* Extract arguments */ -}}
   {{- $ := .root }}
   {{- $values := .values }}
   {{- $defaults := .defaults }}
+
+  {{- /* Apply common defaults */ -}}
+  {{- $defaults = mustMergeOverwrite
+    (deepCopy $.Values.defaults)
+    (deepCopy $defaults)
+  }}
 
   {{- $datas := list }}
 
