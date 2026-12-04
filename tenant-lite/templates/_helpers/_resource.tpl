@@ -98,12 +98,19 @@
 
   {{- /* For each namespace, also build any namespace-specific resource datas, and append those to the list */ -}}
   {{- range $namespace := $namespaces -}}
+    {{- /* Build defaults */ -}}
+    {{- $namespacedDefaults := mustMergeOverwrite
+      (deepCopy ($.Values.defaults | default dict))
+      (deepCopy (index $.Values $defaultsKey | default dict))
+      (dict "namespace" $namespace.name)
+    }}
+
     {{- /* Build a list of enabled namespace-specific resource datas */ -}}
     {{- $namespacedResources := include "tenant.datas" (dict
       "root" $
       "valuesKey" $valuesKey
       "defaultsKey" $defaultsKey
-      "defaults" (dict "namespace" $namespace.name)
+      "defaults" $namespacedDefaults
       "context" ($namespace.resources | default dict)
     ) | fromYamlArray -}}
 

@@ -4,7 +4,16 @@ defaults:
     is-awesome: "yes"
 
 namespaces:
-  tomtest: {}
+  tomtest:
+    resources:
+      defaults:
+        annotations:
+          is-awesome: maybe
+      limitRangeDefaults:
+        annotations:
+          is-awesome: "no"
+      limitRanges:
+        bob: {}
     # annotations:
     #   breaking: |
     #     {{ (dict "name" "bob") | toYaml | nindent 1 }}
