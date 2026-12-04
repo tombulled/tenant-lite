@@ -83,6 +83,7 @@
       "root" $
       "valuesKey" $valuesKey
       "defaultsKey" $defaultsKey
+      "defaults" (dict "namespace" $namespace.name)
       "context" ($namespace.resources | default dict)
     ) | fromYamlArray -}}
 
