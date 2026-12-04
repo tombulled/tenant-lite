@@ -3,3 +3,7 @@ name: tenant-lite
 description: Tenant Helm Chart (Lite)
 type: application
 version: 0.1.0
+dependencies:
+  - name: common
+    version: 2.41.0
+    repository: oci://registry-1.docker.io/bitnamicharts

@@ -1,0 +1,375 @@
+defaults:
+  metadata:
+    clusterId: t1-dev
+    clusterType: dev
+    tenant: test
+  namespace: "{{.metadata.tenant}}"
+
+applicationSetDefaults:
+  template:
+    spec:
+      project: "{{.metadata.tenant}}"
+  syncPolicy:
+    preserveResourcesOnDeletion: false
+
+  # Generator config
+  repoURL: git@github.com:tombulled/k8s.git
+  revision: HEAD
+
+  generators:
+  - matrix:
+      generators:
+      - merge:
+          generators:
+          - git:
+              files:
+              - path: apps/{{.metadata.tenant}}/*/values.yaml
+              repoURL: "{{.repoURL}}"
+              revision: "{{.revision}}"
+              values:
+                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+          - git:
+              files:
+              - path: apps/{{.metadata.tenant}}/*/values-type-ops.yaml
+              repoURL: "{{.repoURL}}"
+              revision: "{{.revision}}"
+              values:
+                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+          - git:
+              files:
+              - path: apps/{{.metadata.tenant}}/*/values-low.yaml
+              repoURL: "{{.repoURL}}"
+              revision: "{{.revision}}"
+              values:
+                # id: '{{ `{{ $_ := set . "id" (.path.basename) }}` }}'
+                mergeKey: '{{ `{{ $_ := set . "mergeKey" .path.path }}` }}'
+          mergeKeys:
+          - mergeKey
+      - list:
+          elements:
+          - enabled: '{{ `{{ ternary (index . "enabled") true (hasKey . "enabled") }}` }}'
+    selector:
+      matchExpressions:
+      - key: enabled
+        operator: NotIn
+        values:
+        - "false"
+  goTemplate: true
+  templatePatch: |
+    {{ `{{ $_ := set . "id" (.path.basename) }}` }}
+
+applicationSets:
+  test: {}
+
+# apiVersion: argoproj.io/v1alpha1
+# kind: ApplicationSet
+# metadata:
+#   annotations:
+#     argocd.argoproj.io/tracking-id: tenant-test:argoproj.io/ApplicationSet:test/test
+#   creationTimestamp: "2026-12-04T10:03:42Z"
+#   generation: 2
+#   name: test
+#   namespace: test
+#   resourceVersion: "3156"
+#   uid: c0ec6c7e-4a95-4fe3-9753-36ffb5246749
+# spec:
+#   generators:
+#   - matrix:
+#       generators:
+#       - merge:
+#           generators:
+#           - git:
+#               files:
+#               - path: apps/test/*/values.yaml
+#               repoURL: git@github.com:tombulled/k8s.git
+#               revision: HEAD
+#               values:
+#                 id: '{{ $_ := set . "id" (.path.basename) }}'
+#                 mergeKey: '{{ $_ := set . "mergeKey" .path.path }}'
+#           - git:
+#               files:
+#               - path: apps/test/*/values-type-ops.yaml
+#               repoURL: git@github.com:tombulled/k8s.git
+#               revision: HEAD
+#               values:
+#                 id: '{{ $_ := set . "id" (.path.basename) }}'
+#                 mergeKey: '{{ $_ := set . "mergeKey" .path.path }}'
+#           - git:
+#               files:
+#               - path: apps/test/*/values-low.yaml
+#               repoURL: git@github.com:tombulled/k8s.git
+#               revision: HEAD
+#               values:
+#                 id: '{{ $_ := set . "id" (.path.basename) }}'
+#                 mergeKey: '{{ $_ := set . "mergeKey" .path.path }}'
+#           mergeKeys:
+#           - mergeKey
+#       - list:
+#           elements:
+#           - enabled: '{{ ternary (index . "enabled") true (hasKey . "enabled") }}'
+#     selector:
+#       matchExpressions:
+#       - key: enabled
+#         operator: NotIn
+#         values:
+#         - "false"
+#   goTemplate: true
+#   syncPolicy:
+#     preserveResourcesOnDeletion: false
+#   template:
+#     metadata: {}
+#     spec:
+#       destination: {}
+#       project: test
+#   templatePatch: |-
+#     {{- $defaults := `
+#     destination:
+#       name: in-cluster
+#       namespace: '{{.metadata.tenant}}'
+#     finalizers:
+#     - resources-finalizer.argocd.argoproj.io
+#     metadata:
+#       clusterId: low
+#       clusterType: ops
+#       tenant: test
+#     name: '{{.id}}'
+#     namespace: '{{.metadata.tenant}}'
+#     project: '{{.metadata.tenant}}'
+#     sourcesObject:
+#       extras:
+#         enabled: false
+#         helm:
+#           ignoreMissingValueFiles: true
+#           valueFiles:
+#           - $values/values/{{.id}}/values.yaml
+#           - $values/values/{{.id}}/values-type-ops.yaml
+#           - $values/values/{{.id}}/values-low.yaml
+#         path: charts/extras
+#         repoURL: git@github.com:tombulled/k8s.git
+#         targetRevision: main
+#       main:
+#         helm:
+#           ignoreMissingValueFiles: true
+#           valueFiles:
+#           - $values/values/{{.id}}/values.yaml
+#           - $values/values/{{.id}}/values-type-ops.yaml
+#           - $values/values/{{.id}}/values-low.yaml
+#       values:
+#         repoURL: git@github.com:tombulled/k8s.git
+#         targetRevision: main
+#     syncPolicy:
+#       automated:
+#         prune: true
+#         selfHeal: true
+#     ` | fromYaml -}}
+# 
+#     {{- /* Apply defaults */ -}}
+#     {{- $_ := mustMergeOverwrite . $defaults (deepCopy .) -}}
+# 
+#     {{- /*
+#       The below nested-template is a best-effort implementation of the Helm 'tpl' function (which is not currently available for ApplicationSets).
+# 
+#       The below nested-template accepts an input dictionary with the following fields:
+#         'template' - A string template, e.g. "Hello {{.name}}"
+#         'data'     - A map of data to evaluate the template using, e.g. {"name": "Bob"}
+#         'out'      - An output map, allowing the evaluated template to be captured. A 'value' field will be populated.
+# 
+#       Example:
+#         {{- $out := dict -}}
+#         {{- template "tpl" (dict "template" "Hello {{.name}}" "data" (dict "name" "Bob") "out" $out) -}}
+#         {{- printf "Output was: %s" $out.value -}}
+# 
+#       If/when https://github.com/argoproj/argo-cd/pull/26614 gets merged, the 'tpl' function can be used instead.
+#     */ -}}
+#     {{- define "tpl" -}}
+#       {{- /* Extract arguments */ -}}
+#       {{- $template := .template -}}
+#       {{- $data := .data -}}
+#       {{- $out := .out -}}
+# 
+#       {{- /* Find everything that looks like a template, e.g. "{{.name}}", and loop over each of them */ -}}
+#       {{- range $match := regexFindAll "{{ *[\\.\\$].*? *}}" $template -1 -}}
+#         {{- /* Extract all of the keys from the match, e.g: "{{.foo.bar}}" -> ["foo", "bar"] */ -}}
+#         {{- $keys := $match | trimAll "{} ." | splitList "." -}}
+# 
+#         {{- /* Traverse the application data, using the match's keys. If a value is not found, an empty string is used. */ -}}
+#         {{- /* Unfortunately we can't use the sprig 'dig' function as it doesn't accept a dynamic list of values. */ -}}
+#         {{- $obj := $data -}}
+#         {{- range $key := $keys -}}
+#           {{- /* If the current object isn't a map, abort as we can't traverse any deeper */ -}}
+#           {{- if ne (kindOf $obj) "map" -}}
+#             {{- $obj = "" -}}
+#             {{- break -}}
+#           {{- end -}}
+# 
+#           {{- /* Update the object to use the value of the current key. After the last iteration, '$obj' will contain the final value */ -}}
+#           {{- $obj = index $obj $key -}}
+#         {{- end -}}
+# 
+#         {{- if eq $obj nil -}}
+#           {{- $obj = "" -}}
+#         {{- end -}}
+# 
+#         {{- /* Replace the match (e.g. "{{.name}}") in the template with the digged value */ -}}
+#         {{- $template = replace $match (toString $obj) $template -}}
+#       {{- end -}}
+# 
+#       {{- /* Store the output of the evaluated template in a 'value' field in the '$out' map */ -}}
+#       {{- $_ := set $out "value" $template -}}
+#     {{- end -}}
+# 
+#     {{- /*
+#       Template the application's name first. This is done to reduce the risk of nested dependencies.
+# 
+#       For example, consider the following example:
+#         id: gitlab-runner
+#         name: "{{.id}}-test"
+#         annotations:
+#           my-name-is: "{{.name}}"
+# 
+#       In the above example, 'annotations.my-name-is' has a transitive dependency of 'id' ('annotations.my-name-is' -> 'name' -> 'id').
+#       If the application's 'name' wasn't templated first, then 'annotations.my-name-is' is at risk of being assigned a literal value of '{{.id}}-test'.
+#       As the application's name is a base truth, it is important it is evaluated first (as it is commonly depended on).
+#     */ -}}
+#     {{- block "template-name-first" . -}}
+#       {{- /* Template the application's 'name' field using the entire application data */ -}}
+#       {{- $out := dict -}}
+#       {{- template "tpl" (dict "template" .name "data" . "out" $out) -}}
+#       {{- $outValue := $out.value -}}
+# 
+#       {{- /* Update the application's 'name' field to use the templated value */ -}}
+#       {{- $_ := set . "name" $outValue -}}
+#     {{- end -}}
+# 
+#     {{- /*
+#       Template the application's data using itself.
+# 
+#       For example, consider the following application data:
+#         name: some-awesome-app
+#         annotations:
+#           my-name-is: "{{.name}}"
+# 
+#       In the above example, 'annotations.my-name-is' will successfully be assigned a value of "some-awesome-app" (derived from the 'name' field)
+# 
+#       WARN: Avoid transitive dependencies! As a general rule of thumb, only depend on fields where the value is known (non-templated).
+#     */ -}}
+#     {{- block "template-self" . -}}
+#       {{- /* Template the application's data using itself */ -}}
+#       {{- $out := dict -}}
+#       {{- template "tpl" (dict "template" (. | toYaml) "data" . "out" $out) -}}
+#       {{- $outValue := $out.value -}}
+# 
+#       {{- /* Update every field of the application's data to use the new templated values */ -}}
+#       {{- range $key, $val := $outValue | fromYaml -}}
+#         {{- $_ := set $ $key $val -}}
+#       {{- end -}}
+#     {{- end -}}
+# 
+#     apiVersion: argoproj.io/v1alpha1
+#     kind: Application
+#     metadata:
+#       {{- with .annotations }}
+#       annotations: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .finalizers }}
+#       finalizers: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .labels }}
+#       labels: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       name: {{ .name | quote }}
+#       {{- with .namespace }}
+#       namespace: {{ . | quote }}
+#       {{- end }}
+#     spec:
+#       {{- with .destination }}
+#       destination: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .ignoreDifferences }}
+#       ignoreDifferences: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- if and .infoObject .info }}
+#         {{- fail "Specify either 'infoObject' or 'info', not both." }}
+#       {{- end }}
+#       {{- with .infoObject }}
+#       info:
+#         {{- range $key, $val := . }}
+#         {{- /* Every key gets automatically converted from camel case to title case, e.g. "gitRepo" -> "Git Repo" */}}
+#         - name: {{ $key | snakecase | replace "_" " " | title }}
+#           value: {{ $val }}
+#         {{- end }}
+#       {{- else with .info }}
+#       info: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .project }}
+#       project: {{ . }}
+#       {{- end }}
+#       {{- if ne .revisionHistoryLimit nil }}
+#       revisionHistoryLimit: {{ .revisionHistoryLimit }}
+#       {{- end }}
+#       {{- with .source }}
+#       source: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .sourceHydrator }}
+#       sourceHydrator: {{- . | toYaml | nindent 4}}
+#       {{- end }}
+#       {{- if and .sourcesObject .sources }}
+#         {{- fail "Specify either 'sourcesObject' or 'sources', not both." }}
+#       {{- end }}
+#       {{- with .sourcesObject }}
+#       sources:
+#         {{- $mainSourceKey := "main" }}
+#         {{- $sourcesList := list (pick . $mainSourceKey) (omit . $mainSourceKey) }}
+#         {{- range $sourcesList }}
+#         {{- range $sourceId, $_ := . }}
+#         {{- if or (eq . nil) (eq (index . "enabled") false) -}}
+#           {{- continue -}}
+#         {{- end -}}
+#         {{- $_ := unset . "enabled" -}}
+#         {{- if and (eq .ref nil) (eq .chart nil) }}
+#           {{- $_ := set . "ref" $sourceId }}
+#         {{- end }}
+#         {{- $_ := set . "name" (.name | default $sourceId) }}
+#         - {{ . | toYaml | nindent 6 | trim }}
+#         {{- end }}
+#         {{- end }}
+#       {{- else with .sources }}
+#       sources: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+#       {{- with .syncPolicy }}
+#         {{- $syncPolicy := . }}
+#         {{- with .syncOptionsObject }}
+#           {{- $syncOptions := list }}
+#           {{- range $key, $val := . }}
+#             {{- if eq $val nil }}
+#               {{- continue }}
+#             {{- end }}
+#             {{- $syncOptions = append $syncOptions (printf "%s=%s" (title $key) (toString $val)) }}
+#           {{- end }}
+#           {{- $_ := unset $syncPolicy "syncOptionsObject" }}
+#           {{- $_ := set $syncPolicy "syncOptions" $syncOptions }}
+#         {{- end }}
+#       syncPolicy: {{- . | toYaml | nindent 4 }}
+#       {{- end }}
+# status:
+#   conditions:
+#   - lastTransitionTime: "2026-12-04T10:03:42Z"
+#     message: All applications have been generated successfully
+#     reason: ApplicationSetUpToDate
+#     status: "False"
+#     type: ErrorOccurred
+#   - lastTransitionTime: "2026-12-04T10:27:06Z"
+#     message: All parameters have been generated successfully
+#     reason: ParametersGenerated
+#     status: "True"
+#     type: ParametersGenerated
+#   - lastTransitionTime: "2026-12-04T10:03:42Z"
+#     message: All applications have been generated successfully
+#     reason: ApplicationSetUpToDate
+#     status: "True"
+#     type: ResourcesUpToDate
+#   health:
+#     message: All applications have been generated successfully
+#     status: Healthy
