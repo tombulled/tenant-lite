@@ -51,3 +51,10 @@
 
   {{- $datas | toYaml }}
 {{- end -}}
+
+{{- define "tenant.datas-with-namespaced.UNUSED" -}}
+  {{- /* Extract arguments */ -}}
+  {{- $ := .root -}}
+  {{- $key := .key -}}
+  {{- $keyPlural := .keyPlural -}}
+{{- end -}}

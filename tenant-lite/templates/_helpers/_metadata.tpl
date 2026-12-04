@@ -16,7 +16,19 @@
   {{- $indent := index $_args 2 | default 0 -}}
 
   {{- if kindIs "map" $value -}}
-    {{- $value = values $value -}}
+    {{- $list := list -}}
+
+    {{- range $key, $val := $value -}}
+      {{- if eq (index . "enabled") false -}}
+        {{- continue -}}
+      {{- end -}}
+
+      {{- $_ := unset . "enabled" -}}
+
+      {{- $list = append $list . -}}
+    {{- end -}}
+
+    {{- $value = $list -}}
   {{- end -}}
  
   {{- include "tenant.field" (list $name $value $indent) -}}

@@ -1,8 +1,12 @@
-{{- range include "tenant.datas" (dict
-  "root"     $
-  "values"   $.Values.namespaces
-  "defaults" $.Values.namespaceDefaults
-) | fromYamlArray }}
+{{- define "tenant.namespaces" -}}
+  {{- include "tenant.datas" (dict
+    "root"     $
+    "values"   $.Values.namespaces
+    "defaults" $.Values.namespaceDefaults
+  ) -}}
+{{- end -}}
+
+{{- range include "tenant.namespaces" $ | fromYamlArray }}
 ---
 apiVersion: v1
 kind: Namespace

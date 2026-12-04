@@ -21,20 +21,20 @@ appProjectDefaults:
       kind: LimitRange
   roles:
     read-apps:
-      # enabled: false
+      enabled: false
       description: Read-apps privileges for {{.name}}
       policies:
         - p, proj:{{.name}}:read-apps, applications, get, {{.name}}/*, allow
         - p, proj:{{.name}}:read-apps, applicationsets, get, {{.name}}/*, allow
       groups: []
     read-all:
-      # enabled: false
+      enabled: false
       description: Read-all privileges for {{.name}}
       policies:
         - p, proj:{{.name}}:read-all, *, get, {{.name}}/*, allow
       groups: []
     admin:
-      # enabled: false
+      enabled: false
       description: Admin privileges for {{.name}}
       policies:
         - p, proj:{{.name}}:admin, *, *, {{.name}}/*, allow
@@ -146,7 +146,7 @@ applicationDefaults:
           - $values/values/{{.id}}/values-type-{{.metadata.clusterType}}.yaml
           - $values/values/{{.id}}/values-{{.metadata.clusterId}}.yaml
     extras:
-      # enabled: false
+      enabled: false
       repoURL: git@github.com:tombulled/k8s.git
       path: charts/extras
       targetRevision: main
