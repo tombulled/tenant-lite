@@ -1,1 +1,0 @@
-namespaces: {{- include "tenant.namespaces" $ | nindent 2 }}
