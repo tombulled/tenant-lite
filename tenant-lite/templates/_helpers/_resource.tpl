@@ -36,7 +36,7 @@
   {{- /* Extract arguments */ -}}
   {{- $ := .root }}
   {{- $values := .values }}
-  {{- $defaults := .defaults }}
+  {{- $defaults := .defaults | default dict }}
 
   {{- /* Apply common defaults */ -}}
   {{- $defaults = mustMergeOverwrite
